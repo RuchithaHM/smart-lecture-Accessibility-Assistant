@@ -49,7 +49,8 @@ python -m pip install -r requirements.txt
 ```powershell
 python run.py
 ```
-Then open your browser at:
+The launcher opens the app in a new browser tab when the server is ready. If it
+does not open automatically, visit:
 ```
 http://127.0.0.1:8000
 ```

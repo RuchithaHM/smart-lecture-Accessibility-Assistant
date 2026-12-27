@@ -169,36 +169,65 @@ window.Pages.studio = async function (container) {
       }
       return;
     }
-    canvas.innerHTML = `<div class="flex"><span class="spinner"></span> Building ${UI.esc(activeVisualType.replace("_", " "))}...</div>`;
+    const requestedTopicId = activeTopicId;
+    const requestedType = activeVisualType;
+    canvas.innerHTML = `<div class="flex"><span class="spinner"></span> Building ${UI.esc(requestedType.replace("_", " "))}...</div>`;
     try {
       const res = await API.post("/api/visuals/generate", {
         subject_id: activeSubjectId,
-        topic_id: activeTopicId,
-        visual_type: activeVisualType,
+        topic_id: requestedTopicId,
+        visual_type: requestedType,
         regenerate,
       });
-      await Visuals.renderInto(canvas, activeVisualType, res.payload);
+
+      // Ignore stale responses if the student switched topic or tab while loading
+      if (requestedTopicId !== activeTopicId || requestedType !== activeVisualType) return;
+
+      // Validate API response structure
+      if (!res || typeof res !== "object" || !res.payload || typeof res.payload !== "object") {
+        throw new Error(`Invalid visual response payload received for '${requestedType}'.`);
+      }
+
+      // Validate Visuals renderer module is loaded before calling it
+      if (!window.Visuals || typeof window.Visuals.renderInto !== "function") {
+        throw new Error("Visual renderer module (visuals.js) did not load. Please refresh the page (Ctrl+Shift+R) and check browser console for JS errors.");
+      }
+
+      await window.Visuals.renderInto(canvas, requestedType, res.payload);
       if (res.reward && window.Gamification) Gamification.celebrate(res.reward);
       if (regenerate) UI.toast("Visual regenerated and saved!", "success");
     } catch (err) {
-      canvas.innerHTML = `<p class="text-muted">Could not generate visual: ${UI.esc(err.message)}</p>`;
+      canvas.innerHTML = `<div class="auth-alert error" style="margin:0;"><strong>Could not generate visual:</strong> ${UI.esc(err.message)}</div>`;
+      console.error("[Studio Visual Error]", err);
     }
   };
 
   const loadExplanation = async () => {
     const out = document.getElementById("understandingOutput");
     if (!activeTopicId) { out.innerHTML = "No topic selected."; return; }
-    out.innerHTML = `<div class="flex"><span class="spinner"></span> Generating ${UI.esc(activeMode)} explanation...</div>`;
+    const requestedTopicId = activeTopicId;
+    const requestedMode = activeMode;
+    const requestedLength = document.getElementById("examLengthSel").value;
+    out.innerHTML = `<div class="flex"><span class="spinner"></span> Generating ${UI.esc(requestedMode)} explanation...</div>`;
     try {
       const res = await API.post("/api/topics/explain", {
-        topic_id: activeTopicId,
-        mode: activeMode,
-        answer_length: document.getElementById("examLengthSel").value,
+        topic_id: requestedTopicId,
+        mode: requestedMode,
+        answer_length: requestedLength,
       });
+
+      // Ignore stale responses if the student switched topic or mode mid-request
+      if (requestedTopicId !== activeTopicId || requestedMode !== activeMode) return;
+
+      if (!res || typeof res.content !== "string" || !res.content.trim()) {
+        throw new Error("The server returned an empty explanation for this topic.");
+      }
+
       const refs = (res.source_refs || []).map((r) => `<span class="citation-chip">📄 ${UI.esc(r)}</span>`).join("");
       out.innerHTML = `${UI.renderMarkdown(res.content)}${refs ? `<div class="citation-list">${refs}</div>` : ""}`;
     } catch (err) {
-      out.innerHTML = `<p>Error: ${UI.esc(err.message)}</p>`;
+      out.innerHTML = `<div class="auth-alert error" style="margin:0;"><strong>Could not load explanation:</strong> ${UI.esc(err.message)}</div>`;
+      console.error("[Studio Explain Error]", err);
     }
   };
 
