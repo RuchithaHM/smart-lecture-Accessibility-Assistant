@@ -1,0 +1,1 @@
+# smart-lecture-Accessibility-Assistant
