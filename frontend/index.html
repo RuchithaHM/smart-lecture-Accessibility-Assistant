@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Lecture Accessibility Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/visuals.css" />
+  <link rel="stylesheet" href="/css/auth.css" />
+  <link rel="stylesheet" href="/css/gamification.css" />
+  <!-- Visualization Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js" defer></script>
+</head>
+<body>
+  <!-- Module 0: Authentication Screen (Shown before protected dashboard) -->
+  <div id="authScreen" class="auth-screen"></div>
+
+  <div class="app-shell hidden" id="appShell">
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Dark Navy Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="11" fill="url(#brandGrad)"/>
+            <path d="M18 8L27 13L18 18L9 13L18 8Z" fill="#fff"/>
+            <path d="M12 16.5V22.5C12 24.5 14.7 26.5 18 26.5C21.3 26.5 24 24.5 24 22.5V16.5L18 19.8L12 16.5Z" fill="#E9D5FF"/>
+            <circle cx="27" cy="21" r="2.2" fill="#FDE047"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="36">
+                <stop stop-color="#7C3AED"/>
+                <stop offset="1" stop-color="#4F46E5"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">SmartLecture</span>
+          <span class="brand-sub">AI Visual Study</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main Navigation">
+        <button class="nav-item active" data-page="home">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-label">Home</span>
+        </button>
+        <button class="nav-item" data-page="learning">
+          <span class="nav-icon">📚</span>
+          <span class="nav-label">My Learning</span>
+        </button>
+        <button class="nav-item" data-page="studio">
+          <span class="nav-icon">🎨</span>
+          <span class="nav-label">Visual Learning Studio</span>
+        </button>
+        <button class="nav-item" data-page="chat">
+          <span class="nav-icon">🤖</span>
+          <span class="nav-label">AI Learning Assistant</span>
+        </button>
+        <button class="nav-item" data-page="revision">
+          <span class="nav-icon">⚡</span>
+          <span class="nav-label">Revision Room</span>
+        </button>
+        <button class="nav-item" data-page="progress">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">Learning Progress</span>
+        </button>
+        <button class="nav-item" data-page="profile">
+          <span class="nav-icon">🏅</span>
+          <span class="nav-label">Profile & Streaks</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user" id="sidebarUserCard">
+          <div class="user-avatar" id="userAvatar">S</div>
+          <div class="user-info">
+            <div class="user-name" id="sidebarUserName">Student</div>
+            <div class="user-email" id="sidebarUserEmail">student@local</div>
+          </div>
+        </div>
+        <button class="theme-toggle-btn" id="sidebarThemeToggle" title="Toggle Dark Mode">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark Mode</span>
+        </button>
+        <button class="logout-btn" id="sidebarLogoutBtn" title="Log Out">
+          <span>🚪</span>
+          <span>Log Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">☰</button>
+          <div>
+            <h1 class="page-title" id="topbarTitle">Home Dashboard</h1>
+            <p class="page-subtitle" id="topbarSubtitle">Your visual AI learning hub</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <select id="globalSubjectSelect" class="subject-pill-select" title="Active Subject Filter">
+            <option value="">All Subjects</option>
+          </select>
+          <button class="btn btn-primary btn-sm" id="quickUploadBtn">+ Upload Notes</button>
+        </div>
+      </header>
+
+      <section class="content-area" id="pageContainer">
+        <!-- Views rendered dynamically by JS modules -->
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Reusable Modal -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal</h3>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Application Scripts -->
+  <script src="/js/api.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/visuals.js"></script>
+  <script src="/js/pages_auth.js"></script>
+  <script src="/js/pages_home.js"></script>
+  <script src="/js/pages_learning.js"></script>
+  <script src="/js/pages_studio.js"></script>
+  <script src="/js/pages_chat.js"></script>
+  <script src="/js/pages_revision.js"></script>
+  <script src="/js/pages_progress.js"></script>
+  <script src="/js/pages_profile.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
